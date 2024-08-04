@@ -5,7 +5,12 @@ import typography from "@tailwindcss/typography";
 export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        unique: ["Pacifico", "cursive"],
+        text: ["Josefin Sans", "sans-serif"],
+      },
+    },
   },
   plugins: [typography, daisyui],
 
