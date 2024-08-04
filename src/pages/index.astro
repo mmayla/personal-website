@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import GithubLogo from "../components/GithubLogo.astro";
 import LinkedinLogo from "../components/LinkedinLogo.astro";
+import IconLink from "../components/IconLink.astro";
 ---
 
 <Layout title="Welcome to Astro.">
@@ -12,24 +13,16 @@ import LinkedinLogo from "../components/LinkedinLogo.astro";
         Senior Software Engineer
       </p>
       <div class="flex space-x-6 text-neutral">
-        <a
-          class="link py-6"
+        <IconLink
+          class="py-6"
+          Icon={GithubLogo}
           href="https://github.com/mmayla"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Github"
-        >
-          <GithubLogo />
-        </a>
-        <a
-          class="link py-6 text-neutral"
+        />
+        <IconLink
+          class="py-6"
+          Icon={LinkedinLogo}
           href="https://www.linkedin.com/in/mmayla/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Linkedin"
-        >
-          <LinkedinLogo />
-        </a>
+        />
       </div>
     </div>
   </main>

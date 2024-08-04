@@ -1,0 +1,14 @@
+---
+const { Icon, href, class: className, ...rest } = Astro.props;
+---
+
+<a
+  class:list={["link", className]}
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Github"
+  {...rest}
+>
+  <Icon />
+</a>
