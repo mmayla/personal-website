@@ -7,4 +7,26 @@ export default {
     extend: {},
   },
   plugins: [daisyui],
+
+  daisyui: {
+    themes: [
+      {
+        mainTheme: {
+          primary: "#f4d35e",
+          secondary: "#99f7ab",
+          accent: "#8a7090",
+          neutral: "#fdebf3",
+          "base-100": "#1E1E2E",
+          info: "#008dec",
+          success: "#27e358",
+          warning: "#f8af00",
+          error: "#ff8985",
+        },
+      },
+    ],
+    darkTheme: "mainTheme",
+    base: true,
+    styled: true,
+    utils: true,
+  },
 };
