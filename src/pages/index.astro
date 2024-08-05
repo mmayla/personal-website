@@ -10,22 +10,24 @@ const iconSize = "3em";
 <Layout title="Welcome to Astro.">
   <main>
     <div class="grid place-items-center h-screen content-center">
-      <h1 class="text-4xl md:text-8xl font-bold text-neutral font-unique">
+      <h1
+        class="text-6xl md:text-8xl font-bold text-neutral font-unique text-center"
+      >
         Mohamed Mayla
       </h1>
-      <p class="text-l md:text-2xl py-6 text-accent font-text">
+      <p class="text-xl md:text-2xl mt-14 text-accent font-text">
         Senior Software Engineer
       </p>
       <div class="flex space-x-6 text-neutral">
         <IconLink
-          class="py-6 transform transition-transform duration-300 hover:scale-110"
+          class="mt-6 transform transition-transform duration-300 hover:scale-110"
           Icon={GithubLogo}
           href="https://github.com/mmayla"
           iconWidth={iconSize}
           iconHeight={iconSize}
         />
         <IconLink
-          class="py-6 transform transition-transform duration-300 hover:scale-110"
+          class="mt-6 transform transition-transform duration-300 hover:scale-110"
           Icon={LinkedinLogo}
           href="https://www.linkedin.com/in/mmayla/"
           iconWidth={iconSize}
