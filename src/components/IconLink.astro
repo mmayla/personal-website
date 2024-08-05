@@ -1,5 +1,12 @@
 ---
-const { Icon, href, class: className, ...rest } = Astro.props;
+const {
+  Icon,
+  href,
+  iconWidth,
+  iconHeight,
+  class: className,
+  ...rest
+} = Astro.props;
 ---
 
 <a
@@ -10,5 +17,5 @@ const { Icon, href, class: className, ...rest } = Astro.props;
   aria-label="Github"
   {...rest}
 >
-  <Icon />
+  <Icon height={iconWidth} width={iconHeight} />
 </a>

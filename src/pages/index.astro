@@ -3,6 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import GithubLogo from "../components/GithubLogo.astro";
 import LinkedinLogo from "../components/LinkedinLogo.astro";
 import IconLink from "../components/IconLink.astro";
+
+const iconSize = "3em";
 ---
 
 <Layout title="Welcome to Astro.">
@@ -19,11 +21,15 @@ import IconLink from "../components/IconLink.astro";
           class="py-6 transform transition-transform duration-300 hover:scale-110"
           Icon={GithubLogo}
           href="https://github.com/mmayla"
+          iconWidth={iconSize}
+          iconHeight={iconSize}
         />
         <IconLink
           class="py-6 transform transition-transform duration-300 hover:scale-110"
           Icon={LinkedinLogo}
           href="https://www.linkedin.com/in/mmayla/"
+          iconWidth={iconSize}
+          iconHeight={iconSize}
         />
       </div>
     </div>
