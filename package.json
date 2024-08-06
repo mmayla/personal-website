@@ -19,6 +19,10 @@
   },
   "packageManager": "pnpm@9.1.4+sha1.2432063d815cfa88fd9fef1d85a445e3f609851d",
   "devDependencies": {
-    "daisyui": "^4.12.10"
+    "@typescript-eslint/parser": "^8.0.1",
+    "daisyui": "^4.12.10",
+    "eslint": "^9.8.0",
+    "eslint-plugin-astro": "^1.2.3",
+    "eslint-plugin-jsx-a11y": "^6.9.0"
   }
 }
