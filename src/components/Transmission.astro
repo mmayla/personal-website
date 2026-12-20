@@ -1,0 +1,279 @@
+---
+import GithubLogo from "./GithubLogo.astro";
+import LinkedinLogo from "./LinkedinLogo.astro";
+
+const channels = [
+  {
+    label: "LinkedIn",
+    hint: "The fastest way to reach me",
+    href: "https://www.linkedin.com/in/mmayla/",
+    Icon: LinkedinLogo,
+  },
+  {
+    label: "GitHub",
+    hint: "Code, experiments, this site",
+    href: "https://github.com/mmayla",
+    Icon: GithubLogo,
+  },
+];
+---
+
+<div class="transmission panel reveal" id="transmission-panel">
+  <svg class="dish" viewBox="0 0 120 120" aria-hidden="true">
+    <g class="waves">
+      <path d="M78 30 a22 22 0 0 1 12 12" />
+      <path d="M82 20 a34 34 0 0 1 20 20" />
+      <path d="M86 10 a46 46 0 0 1 28 28" />
+    </g>
+    <path class="bowl" d="M20 44 a44 44 0 0 0 56 56 z" />
+    <line x1="48" y1="72" x2="74" y2="46" />
+    <circle cx="76" cy="44" r="3.5" />
+    <path class="mount" d="M44 80 l-10 30 h28 l-10 -30" />
+  </svg>
+
+  <h2 class="text-3xl md:text-5xl font-bold">Open a channel</h2>
+  <p class="lead">
+    Have a hard problem, an idea worth building, or just want to talk systems?
+    I'd like to hear from you.
+  </p>
+
+  <canvas id="waveform" aria-hidden="true"></canvas>
+
+  <ul class="channels">
+    {
+      channels.map(({ label, hint, href, Icon }) => (
+        <li>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            <Icon width="1.75em" height="1.75em" aria-hidden="true" />
+            <span class="channel-text">
+              <span class="channel-name">{label}</span>
+              <span class="channel-hint">{hint}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .transmission {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+
+  h2 {
+    font-family: var(--font-title);
+  }
+
+  .dish {
+    width: 7rem;
+    fill: none;
+    stroke: var(--color-star);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bowl {
+    fill: color-mix(in oklab, var(--color-star) 10%, transparent);
+  }
+
+  .dish circle {
+    fill: var(--color-signal);
+    stroke: none;
+  }
+
+  .waves path {
+    stroke: var(--color-signal);
+    opacity: 0.15;
+  }
+
+  .live .waves path {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  .boost .waves path {
+    animation-duration: 0.9s;
+  }
+
+  .waves path:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .waves path:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .lead {
+    max-width: 34rem;
+    color: var(--color-dim);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  #waveform {
+    width: min(100%, 28rem);
+    height: 3.5rem;
+    color: var(--color-signal);
+  }
+
+  .channels {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 28rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .channels a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-star) 18%, transparent);
+    color: var(--color-star);
+    text-align: left;
+    text-decoration: none;
+    transition:
+      border-color 0.3s ease,
+      background 0.3s ease;
+  }
+
+  .channels li:first-child a {
+    border-color: color-mix(in oklab, var(--color-signal) 55%, transparent);
+  }
+
+  .channels a:hover,
+  .channels a:focus-visible {
+    border-color: var(--color-signal);
+    background: color-mix(in oklab, var(--color-signal) 10%, transparent);
+  }
+
+  .channel-text {
+    display: grid;
+    flex: 1;
+  }
+
+  .channel-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .channel-hint {
+    color: var(--color-dim);
+    font-size: 0.9rem;
+  }
+
+  .arrow {
+    color: var(--color-signal);
+    font-size: 1.25rem;
+    transition: translate 0.3s ease;
+  }
+
+  .channels a:hover .arrow,
+  .channels a:focus-visible .arrow {
+    translate: 0.15rem -0.15rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live .waves path {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+</style>
+
+<script>
+  // The waveform is decoration: it locks onto a clean signal when the section
+  // comes into view, and beats harder while a channel is hovered or focused.
+  const panel = document.querySelector<HTMLElement>("#transmission-panel");
+  const canvas = document.querySelector<HTMLCanvasElement>("#waveform");
+  const ctx = canvas?.getContext("2d");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const LOCK_MS = 1800;
+
+  if (panel && canvas && ctx) {
+    let visible = false;
+    let lockedAt = 0;
+    let energy = 0;
+    let boost = 0;
+    let frame = 0;
+
+    const size = () => {
+      canvas.width = canvas.clientWidth * devicePixelRatio;
+      canvas.height = canvas.clientHeight * devicePixelRatio;
+    };
+
+    const draw = (now: number) => {
+      const { width, height } = canvas;
+      const elapsed = now - lockedAt;
+      const lock = reducedMotion ? 1 : Math.min(elapsed / LOCK_MS, 1);
+      energy += (boost - energy) * 0.08;
+      const amp = height * (0.28 + energy * 0.12);
+      const speed = 1 + energy * 2;
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 2 * devicePixelRatio;
+      ctx.strokeStyle = getComputedStyle(canvas).color;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 2) {
+        const t = x / width;
+        const envelope = Math.sin(t * Math.PI);
+        const carrier = Math.sin(t * 28 - (elapsed / 160) * speed);
+        const noise = Math.sin(t * 97 + elapsed / 23) * Math.sin(t * 41 - elapsed / 37);
+        const y = height / 2 + envelope * amp * (carrier * lock + noise * (1 - lock));
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+
+    const loop = (now: number) => {
+      draw(now);
+      frame = visible ? requestAnimationFrame(loop) : 0;
+    };
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      panel.classList.toggle("live", visible);
+      if (!visible) return;
+      size();
+      if (!lockedAt) lockedAt = performance.now();
+      if (reducedMotion) draw(performance.now());
+      else if (!frame) frame = requestAnimationFrame(loop);
+    }).observe(panel);
+
+    for (const link of panel.querySelectorAll(".channels a")) {
+      const on = () => {
+        boost = 1;
+        panel.classList.add("boost");
+      };
+      const off = () => {
+        boost = 0;
+        panel.classList.remove("boost");
+      };
+      link.addEventListener("pointerenter", on);
+      link.addEventListener("pointerleave", off);
+      link.addEventListener("focus", on);
+      link.addEventListener("blur", off);
+    }
+
+    window.addEventListener("resize", () => {
+      size();
+      if (reducedMotion) draw(performance.now());
+    });
+  }
+</script>

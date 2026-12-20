@@ -1,0 +1,155 @@
+---
+import { constellations } from "../data/content";
+---
+
+<div class="grid gap-6 md:grid-cols-2">
+  {
+    constellations.map((c) => (
+      <figure class="constellation panel reveal" data-constellation>
+        <div class="map">
+          <svg viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">
+            {c.lines.map(([a, b]) => (
+              <line
+                x1={c.stars[a].x}
+                y1={c.stars[a].y}
+                x2={c.stars[b].x}
+                y2={c.stars[b].y}
+                pathLength="1"
+              />
+            ))}
+          </svg>
+          {c.stars.map((star, i) => (
+            <button
+              type="button"
+              class="star"
+              style={`left:${star.x}%;top:${(star.y / 75) * 100}%;--i:${i}`}
+              data-note={star.note}
+            >
+              <span class="sr-only">{star.note}</span>
+            </button>
+          ))}
+        </div>
+        <figcaption>
+          <span class="waypoint-label">{c.designation}</span>
+          <span class="name">{c.name}</span>
+          <span class="readout" aria-hidden="true">
+            Hover a star to read its log.
+          </span>
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .constellation {
+    margin: 0;
+    padding: 1.25rem;
+  }
+
+  .map {
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  line {
+    stroke: color-mix(in oklab, var(--color-star) 45%, transparent);
+    stroke-width: 0.3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.6s ease 0.4s;
+  }
+
+  :global(.js) .constellation:not(.in-view) line {
+    stroke-dashoffset: 1;
+  }
+
+  .star {
+    position: absolute;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .star::before {
+    content: "";
+    position: absolute;
+    inset: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-star);
+    box-shadow:
+      0 0 0.5rem 0.1rem color-mix(in oklab, var(--color-star) 70%, transparent),
+      0 0 1.5rem 0.3rem color-mix(in oklab, var(--color-nebula) 50%, transparent);
+    transition:
+      scale 0.3s ease,
+      background 0.3s ease;
+  }
+
+  .star:hover::before,
+  .star:focus-visible::before,
+  .star.active::before {
+    scale: 1.8;
+    background: var(--color-signal);
+  }
+
+  .star:focus-visible {
+    outline-offset: -0.5rem;
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1rem;
+  }
+
+  .name {
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .readout {
+    min-height: 3em;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-dim);
+  }
+
+  .readout.live {
+    color: var(--color-star);
+  }
+</style>
+
+<script>
+  for (const figure of document.querySelectorAll("[data-constellation]")) {
+    const readout = figure.querySelector(".readout");
+    const stars = figure.querySelectorAll<HTMLButtonElement>(".star");
+    const show = (star: HTMLButtonElement) => {
+      stars.forEach((s) => s.classList.toggle("active", s === star));
+      if (readout) {
+        readout.textContent = `> ${star.dataset.note}`;
+        readout.classList.add("live");
+      }
+    };
+    for (const star of stars) {
+      star.addEventListener("pointerenter", () => show(star));
+      star.addEventListener("focus", () => show(star));
+      star.addEventListener("click", () => show(star));
+    }
+  }
+</script>

@@ -13,14 +13,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.2",
-    "three": "^0.187.0"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
     "daisyui": "^5.8.3",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
