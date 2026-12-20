@@ -1,7 +1,18 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"a">, "href"> {
+  Icon: (props: HTMLAttributes<"svg">) => unknown;
+  href: string;
+  label: string;
+  iconWidth?: string;
+  iconHeight?: string;
+}
+
 const {
   Icon,
   href,
+  label,
   iconWidth,
   iconHeight,
   class: className,
@@ -14,8 +25,8 @@ const {
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Github"
+  aria-label={label}
   {...rest}
 >
-  <Icon height={iconWidth} width={iconHeight} />
+  <Icon width={iconWidth} height={iconHeight} aria-hidden="true" />
 </a>

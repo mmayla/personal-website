@@ -1,12 +1,10 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
 import eslintPluginAstro from "eslint-plugin-astro";
-export default [
-  // add more generic rule sets here, such as:
-  // js.configs.recommended,
-  ...eslintPluginAstro.configs.recommended,
-  {
-    rules: {
-      // override/add rules settings here, such as:
-      // "astro/no-set-html-directive": "error"
-    },
-  },
-];
+
+export default defineConfig([
+  globalIgnores(["dist/", ".astro/", "node_modules/"]),
+  tseslint.configs.recommended,
+  eslintPluginAstro.configs.recommended,
+  eslintPluginAstro.configs["jsx-a11y-recommended"],
+]);
