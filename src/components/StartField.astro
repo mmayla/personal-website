@@ -2,89 +2,85 @@
 
 <script>
   // inspired from https://codepen.io/GraemeFulton/pen/BNyQMM
-  import * as THREE from "three";
+  import {
+    Mesh,
+    MeshBasicMaterial,
+    PerspectiveCamera,
+    Scene,
+    SphereGeometry,
+    Timer,
+    WebGLRenderer,
+  } from "three";
 
-  let camera: THREE.PerspectiveCamera;
-  let scene: THREE.Scene;
-  let renderer: THREE.WebGLRenderer;
-  let stars: THREE.Mesh[] = [];
+  const FIELD_DEPTH = 1000;
+  const FIELD_WIDTH = 1000;
+  const STAR_SPACING = 10;
+  // Original speed was `index / 50` units per frame at ~60fps.
+  const SPEED_PER_INDEX = 60 / 50;
 
-  //assign three.js objects to each variable
-  function init() {
-    //camera
-    camera = new THREE.PerspectiveCamera(
+  const container = document.querySelector<HTMLDivElement>("#canvas");
+
+  if (container) {
+    const camera = new PerspectiveCamera(
       45,
       window.innerWidth / window.innerHeight,
       1,
-      1000
+      FIELD_DEPTH,
     );
     camera.position.z = 5;
 
-    //scene
-    scene = new THREE.Scene();
-    //scene.background = new THREE.Color(0x1e1e2e);
+    const scene = new Scene();
 
-    //renderer
-    renderer = new THREE.WebGLRenderer();
-    //set the size of the renderer
+    const renderer = new WebGLRenderer();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
 
-    //add the renderer to the html document body
-    const mainElement = document.querySelector("#canvas");
-    if (mainElement) {
-      mainElement.appendChild(renderer.domElement);
+    // One geometry and material shared by every star.
+    const geometry = new SphereGeometry(0.5, 32, 32);
+    const material = new MeshBasicMaterial({ color: 0xfdebf3 });
+    const stars: Mesh[] = [];
+
+    // One star every STAR_SPACING units of depth, at a random x/y position.
+    for (let z = -FIELD_DEPTH; z < FIELD_DEPTH; z += STAR_SPACING) {
+      const star = new Mesh(geometry, material);
+      star.position.set(
+        Math.random() * FIELD_WIDTH - FIELD_WIDTH / 2,
+        Math.random() * FIELD_WIDTH - FIELD_WIDTH / 2,
+        z,
+      );
+      star.scale.set(2, 2, 1);
+      scene.add(star);
+      stars.push(star);
     }
-  }
 
-  function addSphere() {
-    // The loop will move from z position of -1000 to z position 1000, adding a random particle at each position.
-    for (var z = -1000; z < 1000; z += 10) {
-      // Make a sphere (exactly the same as before).
-      var geometry = new THREE.SphereGeometry(0.5, 32, 32);
-      var material = new THREE.MeshBasicMaterial({ color: 0xfdebf3 });
-      var sphere = new THREE.Mesh(geometry, material);
-
-      // This time we give the sphere random x and y positions between -500 and 500
-      sphere.position.x = Math.random() * 1000 - 500;
-      sphere.position.y = Math.random() * 1000 - 500;
-
-      // Then set the z position to where it is in the loop (distance of camera)
-      sphere.position.z = z;
-
-      // scale it up a bit
-      sphere.scale.x = sphere.scale.y = 2;
-
-      //add the sphere to the scene
-      scene.add(sphere);
-
-      //finally push it to the stars array
-      stars.push(sphere);
+    // Move each star towards the camera; later stars move faster.
+    function moveStars(deltaSeconds: number) {
+      stars.forEach((star, i) => {
+        star.position.z += i * SPEED_PER_INDEX * deltaSeconds;
+        // Once a star passes the far edge, send it back to the start.
+        if (star.position.z > FIELD_DEPTH) star.position.z -= FIELD_DEPTH * 2;
+      });
     }
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
+    const timer = new Timer();
+
+    renderer.setAnimationLoop((timestamp) => {
+      timer.update(timestamp);
+      if (!reducedMotion.matches) {
+        // Cap the step so returning to a background tab doesn't make stars jump.
+        moveStars(Math.min(timer.getDelta(), 0.1));
+      }
+      renderer.render(scene, camera);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
   }
-
-  function animateStars() {
-    // loop through each star
-    for (var i = 0; i < stars.length; i++) {
-      const star = stars[i];
-
-      // and move it forward dependent on the mouseY position.
-      star.position.z += i / 50;
-
-      // if the particle is too close move it to the back
-      if (star.position.z > 1000) star.position.z -= 2000;
-    }
-  }
-
-  function render() {
-    //get the frame
-    requestAnimationFrame(render);
-
-    //render the scene
-    renderer.render(scene, camera);
-    animateStars();
-  }
-
-  init();
-  addSphere();
-  render();
 </script>
