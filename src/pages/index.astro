@@ -1,43 +1,250 @@
 ---
 import Layout from "../components/Layout.astro";
-import GithubLogo from "../components/GithubLogo.astro";
-import LinkedinLogo from "../components/LinkedinLogo.astro";
-import IconLink from "../components/IconLink.astro";
-import StartField from "../components/StartField.astro";
-
-const iconSize = "3em";
+import Sky from "../components/Sky.astro";
+import Constellations from "../components/Constellations.astro";
+import Transmission from "../components/Transmission.astro";
+import { principles, tagline } from "../data/content";
 ---
 
-<Layout title="Mohamed Mayla">
+<Layout title="Mohamed Mayla" description={`Mohamed Mayla. ${tagline}`}>
+  <Sky />
+
   <main>
-    <StartField />
-    <div class="grid place-items-center h-screen content-center">
-      <h1
-        class="text-6xl md:text-8xl font-bold text-neutral font-unique text-center"
-      >
-        Mohamed Mayla
-      </h1>
-      <p class="text-xl md:text-2xl mt-14 text-accent font-text">
-        Senior Software Engineer
+    <section id="launch" class="hero">
+      <p class="waypoint-label kicker">Incoming transmission</p>
+      <h1 id="title">Mohamed Mayla</h1>
+      <p class="tagline">{tagline}</p>
+      <a class="scroll-cue" href="#principles">
+        <span>Scroll to launch</span>
+        <span class="chevron" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <section id="principles" class="waypoint">
+      <header class="reveal">
+        <p class="waypoint-label">Waypoint 01 · Flight principles</p>
+        <h2>What I believe about building software</h2>
+      </header>
+      <ol class="principles">
+        {
+          principles.map((p, i) => (
+            <li class="panel reveal" style={`transition-delay:${i * 120}ms`}>
+              <span class="waypoint-label">0{i + 1}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="constellations" class="waypoint">
+      <header class="reveal">
+        <p class="waypoint-label">Waypoint 02 · Star map</p>
+        <h2>The constellations I navigate by</h2>
+        <p class="intro-copy">Each star is a field note. Hover, tap or tab through them.</p>
+      </header>
+      <Constellations />
+    </section>
+
+    <section id="transmission" class="waypoint">
+      <header class="reveal">
+        <p class="waypoint-label">Waypoint 03 · Transmission</p>
+      </header>
+      <Transmission />
+    </section>
+
+    <footer>
+      <p>
+        Rendered live on your GPU with raw WebGL, one draw call and no runtime
+        framework.
       </p>
-      <div class="flex space-x-6 text-neutral">
-        <IconLink
-          class="mt-6 transform transition-transform duration-300 hover:scale-110"
-          Icon={GithubLogo}
-          label="GitHub"
-          href="https://github.com/mmayla"
-          iconWidth={iconSize}
-          iconHeight={iconSize}
-        />
-        <IconLink
-          class="mt-6 transform transition-transform duration-300 hover:scale-110"
-          Icon={LinkedinLogo}
-          label="LinkedIn"
-          href="https://www.linkedin.com/in/mmayla/"
-          iconWidth={iconSize}
-          iconHeight={iconSize}
-        />
-      </div>
-    </div>
+      <a href="#launch">↑ Return to launch</a>
+    </footer>
   </main>
 </Layout>
+
+<style>
+  main {
+    position: relative;
+  }
+
+  .hero {
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    padding: 6rem 1.5rem;
+    text-align: center;
+  }
+
+  h1 {
+    font-family: var(--font-title);
+    font-size: clamp(2.5rem, 8vw, 7rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    text-shadow: 0 0 2.5rem color-mix(in oklab, var(--color-nebula) 60%, transparent);
+  }
+
+  .tagline {
+    max-width: 38rem;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+    line-height: 1.5;
+    color: var(--color-dim);
+    text-wrap: balance;
+  }
+
+  .scroll-cue {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-star) 60%, transparent);
+    text-decoration: none;
+  }
+
+  .chevron {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    rotate: 45deg;
+    animation: bob 2s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 0.4rem;
+    }
+  }
+
+  /* Intro: the stars draw the name first, then the words arrive. */
+  :global(html.intro) .hero > * {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    /* Safety net in case the script never runs. */
+    animation: show 0s 4s forwards;
+  }
+
+  :global(html.intro.formed) .hero > * {
+    opacity: 1;
+  }
+
+  :global(html.intro.formed) .hero > h1 {
+    transition-duration: 1.6s;
+  }
+
+  :global(html.intro.formed) .hero > .tagline {
+    transition-delay: 0.5s;
+  }
+
+  :global(html.intro.formed) .hero > .scroll-cue {
+    transition-delay: 1.1s;
+  }
+
+  @keyframes show {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .waypoint {
+    width: min(100% - 3rem, 68rem);
+    margin: 0 auto;
+    padding: 18vh 0;
+  }
+
+  .waypoint > header {
+    margin-bottom: 2.5rem;
+  }
+
+  h2 {
+    margin-top: 0.75rem;
+    font-family: var(--font-title);
+    font-size: clamp(1.75rem, 4.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .intro-copy {
+    margin-top: 1rem;
+    color: var(--color-dim);
+  }
+
+  .principles {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .principles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .principles li {
+    padding: 1.75rem;
+  }
+
+  h3 {
+    margin: 1rem 0 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .principles p {
+    color: var(--color-dim);
+    line-height: 1.6;
+  }
+
+  footer {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 4rem 1.5rem 6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+    color: color-mix(in oklab, var(--color-star) 50%, transparent);
+  }
+
+  footer a {
+    color: var(--color-signal);
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Reveal content as each piece scrolls into view.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.2 },
+  );
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+</script>

@@ -14,29 +14,34 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: "Pacifico",
-      cssVariable: "--font-pacifico",
-      weights: [400],
-      styles: ["normal"],
-      subsets: ["latin"],
-      fallbacks: ["cursive"],
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Josefin Sans",
-      cssVariable: "--font-josefin-sans",
-      weights: [400],
+      name: "Unbounded",
+      cssVariable: "--font-unbounded",
+      weights: [700],
       styles: ["normal"],
       subsets: ["latin"],
       fallbacks: ["sans-serif"],
+    },
+    {
+      provider: fontProviders.google(),
+      name: "Space Grotesk",
+      cssVariable: "--font-space-grotesk",
+      weights: [400, 700],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["sans-serif"],
+    },
+    {
+      provider: fontProviders.google(),
+      name: "JetBrains Mono",
+      cssVariable: "--font-jetbrains-mono",
+      weights: [400],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["monospace"],
     },
   ],
 
   vite: {
     plugins: [tailwindcss()],
-    build: {
-      // three.js's WebGLRenderer alone is ~500 kB minified (~130 kB gzipped).
-      chunkSizeWarningLimit: 600,
-    },
   },
 });

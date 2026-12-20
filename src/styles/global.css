@@ -45,6 +45,88 @@
 }
 
 @theme {
-  --font-unique: var(--font-pacifico);
-  --font-text: var(--font-josefin-sans);
+  --font-title: var(--font-unbounded);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+  --color-space: #03040a;
+  --color-star: #fdebf3;
+  --color-dim: oklch(72% 0.02 300);
+  --color-signal: oklch(87.3% 0.14 93.5);
+  --color-nebula: oklch(68% 0.11 320);
+}
+
+@layer base {
+  /* A still sky for browsers without WebGL. It sits on the root so the
+     canvas (z-index -1) paints over it; body stays transparent. */
+  html {
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff8 50%, transparent),
+      radial-gradient(1px 1px at 70% 80%, #fff6 50%, transparent),
+      radial-gradient(1.5px 1.5px at 40% 60%, #fff7 50%, transparent),
+      radial-gradient(1px 1px at 85% 15%, #fff5 50%, transparent),
+      var(--color-space);
+    background-size: 240px 240px, 310px 310px, 420px 420px, 190px 190px, auto;
+    color: var(--color-star);
+    font-family: var(--font-display);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: transparent;
+    color: var(--color-star);
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-space);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .waypoint-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-signal);
+  }
+
+  .panel {
+    background: color-mix(in oklab, var(--color-space) 72%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-star) 12%, transparent);
+    border-radius: 1.25rem;
+  }
+
+  /* Content that rises into place once it scrolls into view. */
+  .js .reveal {
+    opacity: 0;
+    translate: 0 2rem;
+    transition:
+      opacity 0.9s ease,
+      translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .js .reveal.in-view {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal {
+      opacity: 1;
+      translate: 0 0;
+      transition: none;
+    }
+  }
 }

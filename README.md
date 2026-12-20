@@ -1,6 +1,6 @@
 # Mohamed Mayla
 
-My personal website: a minimal landing page over an animated three.js star field.
+My personal website: a space-themed page where the stars gather into my name and the page scrolls like a flight through space.
 
 **[mmayla.me](https://mmayla.me)**
 
@@ -8,15 +8,15 @@ My personal website: a minimal landing page over an animated three.js star field
 
 ## Highlights
 
-- **Static and light:** built with Astro and no client-side framework. The only JavaScript sent to the browser is the star field.
+- **Static and light:** built with Astro and no client-side framework. The star field is raw WebGL in one draw call, and all the page's JavaScript is about 5 KB gzipped.
 - **No third-party requests:** fonts are downloaded at build time and served from the site itself.
-- **Careful animation:** the star field shares one geometry across all stars, renders sharply on high-DPI screens, keeps the same speed on any refresh rate, and stays still for visitors who prefer reduced motion.
+- **Careful animation:** every visit gets its own seeded sky (`?sky=<n>` brings one back), animation pauses in background tabs, keeps the same speed on any refresh rate, and stays still for visitors who prefer reduced motion. Without WebGL or JavaScript the page still reads in full.
 - **Accessible:** icon links have proper labels, and ESLint runs Astro's accessibility rules.
 - **Checked and deployed by CI:** every push to `main` is linted, type-checked, built and published to GitHub Pages. The workflow's actions are pinned to commit SHAs.
 
 ## Tech stack
 
-[Astro](https://astro.build) · [Tailwind CSS](https://tailwindcss.com) · [daisyUI](https://daisyui.com) · [three.js](https://threejs.org) · TypeScript · GitHub Actions and GitHub Pages
+[Astro](https://astro.build) · [Tailwind CSS](https://tailwindcss.com) · [daisyUI](https://daisyui.com) · WebGL · TypeScript · GitHub Actions and GitHub Pages
 
 ## Running locally
 
@@ -40,15 +40,20 @@ pnpm dev      # http://localhost:4321
 ```text
 src/
 ├── components/
-│   ├── Layout.astro       # Page shell: fonts, favicons, global styles
-│   ├── StartField.astro   # three.js star field
-│   ├── IconLink.astro     # Labelled icon link
+│   ├── Layout.astro          # Page shell: fonts, favicons, global styles
+│   ├── Sky.astro             # Star field canvas and the HUD over it
+│   ├── Constellations.astro  # Interactive star maps of field notes
+│   ├── Transmission.astro    # Contact section with LinkedIn and GitHub
 │   ├── GithubLogo.astro
 │   └── LinkedinLogo.astro
+├── data/
+│   └── content.ts            # Tagline, principles and field notes
 ├── pages/
-│   └── index.astro        # Home page
+│   └── index.astro           # Home page
+├── scripts/
+│   └── sky.ts                # The WebGL star engine
 └── styles/
-    └── global.css         # Tailwind, daisyUI and the site theme
+    └── global.css            # Tailwind, daisyUI and the site theme
 ```
 
 ## License
